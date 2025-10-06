@@ -21,3 +21,34 @@ export const fetchProducts = async () => {
   }
   return [];
 };
+
+export const addProduct = async (productData) => {
+  try {
+    const response = await axiosInstance.post("/product/add", productData);
+    console.log("Product added:", response.data);
+    return response.data;
+  } catch (error) {
+    console.error("Error adding product:", error);
+    throw error;
+  }
+};
+
+export const fetchCart = async () => {
+  try {
+    const response = await axiosInstance.get("/cart");
+    return response.data;
+  } catch (error) {
+    console.error("Error fetching cart:", error);
+    return [];
+  }
+};
+
+export const removeFromCart = async (itemId) => {
+  try {
+    const response = await axiosInstance.delete(`/cart/${itemId}`);
+    return response.data;
+  } catch (error) {
+    console.error("Error removing from cart:", error);
+    throw error;
+  }
+};

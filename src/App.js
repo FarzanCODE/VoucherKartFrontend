@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from "react";
+import React, { useEffect, useRef } from "react";
 import { COLORS } from "./theme";
 import { Routes, Route, Link } from "react-router-dom";
 import Register from "./pages/Register";
@@ -6,32 +6,23 @@ import Login from "./pages/Login";
 import Home from "./pages/Home";
 import PrivateRoute from "./components/PrivateRoute";
 import Products from "./pages/Products";
+import AddVoucher from "./pages/AddVoucher";
+import Cart from "./pages/Cart";
+import AuthProvider from "./context/AuthProvider";
+import { useAuth } from "./context/AuthProvider";
 
 function App() {
-  const [isLoggedIn, setIsLoggedIn] = useState(!!localStorage.getItem("token"));
+  return (
+    <AuthProvider>
+      <AppContent />
+    </AuthProvider>
+  );
+}
 
-  // Function to update login status
-  const updateLoginStatus = () => {
-    setIsLoggedIn(!!localStorage.getItem("token"));
-  };
-
-  useEffect(() => {
-    // Initial check
-    updateLoginStatus();
-    // Listen for storage changes (cross-tab)
-    window.addEventListener("storage", updateLoginStatus);
-    console.log("isLoggedIn: ", isLoggedIn);
-    return () => window.removeEventListener("storage", updateLoginStatus);
-  }, []);
-
-  const handleLogout = () => {
-    localStorage.removeItem("token");
-    setIsLoggedIn(false);
-    window.location.href = "/login";
-  };
-
-  // Profile dropdown state and outside-click handler
-  const [showProfileDropdown, setShowProfileDropdown] = useState(false);
+function AppContent() {
+  const { token, logoutAction, user } = useAuth();
+  const isLoggedIn = !!token;
+  const [showProfileDropdown, setShowProfileDropdown] = React.useState(false);
   const profileRef = useRef(null);
 
   useEffect(() => {
@@ -95,7 +86,8 @@ function App() {
                       border: `2px solid ${COLORS.accent}`,
                     }}
                   >
-                    {localStorage.getItem("username")?.[0]?.toUpperCase() ||
+                    {user?.email?.[0]?.toUpperCase() ||
+                      localStorage.getItem("username")?.[0]?.toUpperCase() ||
                       "U"}
                   </div>
                 </button>
@@ -148,7 +140,7 @@ function App() {
                       className="dropdown-item fw-semibold"
                       onClick={() => {
                         setShowProfileDropdown(false);
-                        handleLogout();
+                        logoutAction();
                       }}
                       style={{ color: COLORS.primaryDark }}
                     >
@@ -179,14 +171,8 @@ function App() {
         </div>
       </nav>
       <Routes>
-        <Route
-          path="/register"
-          element={<Register setIsLoggedIn={setIsLoggedIn} />}
-        />
-        <Route
-          path="/login"
-          element={<Login setIsLoggedIn={setIsLoggedIn} />}
-        />
+        <Route path="/register" element={<Register />} />
+        <Route path="/login" element={<Login />} />
         <Route
           path="/"
           element={
@@ -200,6 +186,22 @@ function App() {
           element={
             <PrivateRoute>
               <Products />
+            </PrivateRoute>
+          }
+        />
+        <Route
+          path="/add-voucher"
+          element={
+            <PrivateRoute>
+              <AddVoucher />
+            </PrivateRoute>
+          }
+        />
+        <Route
+          path="/cart"
+          element={
+            <PrivateRoute>
+              <Cart />
             </PrivateRoute>
           }
         />

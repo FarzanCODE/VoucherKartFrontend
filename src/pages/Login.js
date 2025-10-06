@@ -2,23 +2,18 @@ import React, { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { loginUser } from "../services/api";
 import { COLORS } from "../theme";
+import { useAuth } from "../context/AuthProvider";
 
-function Login({ setIsLoggedIn }) {
+function Login() {
   const [formData, setFormData] = useState({
     email: "",
     password: "",
   });
+
+  const auth = useAuth();
+
   const [error, setError] = useState(null);
   const [loading, setLoading] = useState(false);
-  const navigate = useNavigate();
-
-  useEffect(() => {
-    const token = localStorage.getItem("token");
-    if (token) {
-      setIsLoggedIn(true);
-      navigate("/", { replace: true });
-    }
-  }, [navigate, setIsLoggedIn]);
 
   const handleChange = (e) => {
     setFormData({ ...formData, [e.target.name]: e.target.value });
@@ -28,13 +23,12 @@ function Login({ setIsLoggedIn }) {
     e.preventDefault();
     setLoading(true);
     setError(null);
-    try {
-      const response = await loginUser(formData);
-      localStorage.setItem("token", response.token);
-      setIsLoggedIn(true); // Update navbar
-      navigate("/", { replace: true });
-    } catch (err) {
-      setError(err.response?.data?.error || "Login failed");
+    const response = await auth.loginAction(formData);
+    if (response.status === "failed") {
+      setError("Login failed");
+      setLoading(false);
+      return;
+    } else {
       setLoading(false);
     }
   };

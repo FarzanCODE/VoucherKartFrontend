@@ -117,9 +117,9 @@ function Home() {
                     letterSpacing: 1,
                     boxShadow: "0 2px 8px 0 rgba(28,110,164,0.12)",
                   }}
-                  onClick={() => handleApiCall("Transactions")}
+                  onClick={() => navigate("/add-voucher")}
                 >
-                  View Transactions
+                  Add Voucher
                 </button>
                 <button
                   className="btn btn-lg px-4 fw-semibold"
@@ -131,7 +131,7 @@ function Home() {
                     letterSpacing: 1,
                     boxShadow: "0 2px 8px 0 rgba(28,110,164,0.12)",
                   }}
-                  onClick={() => handleApiCall("Cart")}
+                  onClick={() => navigate("/cart")}
                 >
                   View Cart
                 </button>
